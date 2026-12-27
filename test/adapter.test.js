@@ -119,11 +119,20 @@ test("账号注册、私聊、群聊 @ 和超长服务端 ID、回复及撤回",
   assert.equal(bot.isOnline, true);
   assert.equal(bot.wx.accountId, "a");
   assert.equal(bot.uin, "wxid_a");
+  await until(() =>
+    host.logs.some(([, message]) => message === "事件监听已启动（SSE）"),
+  );
   await until(() => bot.fl.size && bot.gl.size);
   assert.equal(bot.gml.size, 0);
   daemon.message(a, "private");
   const p = await event("message.private.friend");
   assert.ok(p.isPrivate && p.isMaster && /^#帮助$/.test(p.msg));
+  assert.ok(
+    host.logs.some(
+      ([, message]) =>
+        message.startsWith("好友消息：") && message.endsWith("#帮助"),
+    ),
+  );
   const sent = await p.reply("回复", true);
   const initial = daemon.calls.find((c) => c.path === "/sends");
   assert.deepEqual(initial.body.quote, { messageId: "private", serverId });
@@ -144,6 +153,12 @@ test("账号注册、私聊、群聊 @ 和超长服务端 ID、回复及撤回",
   });
   const e = await event("message.group.normal");
   assert.equal(e.msg, "#帮助");
+  assert.ok(
+    host.logs.some(
+      ([, message]) =>
+        message.startsWith("群消息：[测试群, ") && message.endsWith("#帮助"),
+    ),
+  );
   assert.ok(e.isGroup && e.atBot && e.member.is_admin);
   assert.equal(e.at, "wxid_target");
   assert.equal(e.sender.card, "名片");
