@@ -1,0 +1,9 @@
+/config/config.json
+/data/
+.env
+.env.*
+node_modules/
+*.log
+*.tmp
+*.qr.png
+/dist/

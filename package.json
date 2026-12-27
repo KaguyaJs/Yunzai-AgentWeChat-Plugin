@@ -1,0 +1,22 @@
+{
+  "name": "yunzai-agentwechat-plugin",
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KaguyaJs/Yunzai-AgentWeChat-Plugin.git"
+  },
+  "homepage": "https://github.com/KaguyaJs/Yunzai-AgentWeChat-Plugin#readme",
+  "bugs": {
+    "url": "https://github.com/KaguyaJs/Yunzai-AgentWeChat-Plugin/issues"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test test/adapter.test.js test/management.test.js test/web-auth.test.js",
+    "login": "node login.js"
+  }
+}

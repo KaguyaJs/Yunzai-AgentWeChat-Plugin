@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录微信配置页 · AgentWeChat</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/agentwechat/style.css" />
+    <script type="module" src="/agentwechat/login.js"></script>
+  </head>
+  <body>
+    <main class="auth-page">
+      <header>
+        <div class="brand" aria-hidden="true"></div>
+        <div>
+          <p>TRSS-Yunzai / AgentWeChat</p>
+          <h1 id="title">登录微信配置页</h1>
+        </div>
+      </header>
+      <form id="auth-form" method="post">
+        <section>
+          <div id="setup" hidden>
+            <p id="code-tip">
+              一次性设置码已输出到云崽控制台 / 运行日志，15 分钟内有效。
+            </p>
+            <div class="code-actions">
+              <button id="resend-code" type="button" class="plain">
+                重新输出设置码
+              </button>
+            </div>
+            <label>
+              一次性设置码
+              <span class="password-field">
+                <input
+                  name="setupCode"
+                  type="password"
+                  autocomplete="one-time-code"
+                  maxlength="64"
+                  disabled
+                />
+                <button
+                  type="button"
+                  class="plain toggle-secret"
+                  aria-pressed="false"
+                >
+                  显示
+                </button>
+              </span>
+            </label>
+          </div>
+          <label>
+            <span id="password-label">网页密码</span>
+            <span class="password-field">
+              <input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                minlength="12"
+                maxlength="1024"
+                required
+              />
+              <button
+                type="button"
+                class="plain toggle-secret"
+                aria-pressed="false"
+              >
+                显示
+              </button>
+            </span>
+          </label>
+          <label id="confirm-label" hidden>
+            再输入一次网页密码
+            <span class="password-field">
+              <input
+                name="confirmation"
+                type="password"
+                autocomplete="new-password"
+                minlength="12"
+                maxlength="1024"
+                disabled
+              />
+              <button
+                type="button"
+                class="plain toggle-secret"
+                aria-pressed="false"
+              >
+                显示
+              </button>
+            </span>
+          </label>
+          <p id="notice" class="status-banner" role="status">正在检查登录状态…</p>
+          <button id="submit" class="primary" type="submit" disabled>
+            登录
+          </button>
+          <div id="login-actions" class="auth-secondary" hidden>
+            <button id="start-reset" type="button" class="plain">
+              忘记密码？使用一次性设置码重置
+            </button>
+          </div>
+          <div id="reset-actions" class="auth-secondary" hidden>
+            <button id="cancel-reset" type="button" class="plain">
+              返回密码登录
+            </button>
+          </div>
+          <details id="recovery" hidden>
+            <summary>网页凭据文件损坏怎么办？</summary>
+            <p>
+              如果因文件损坏无法重置，可停止云崽，把插件目录中的
+              <code>data/agent-wechat/web-auth.json</code>
+              改名备份或删除后重启，再重新设置密码。
+            </p>
+          </details>
+        </section>
+      </form>
+    </main>
+  </body>
+</html>

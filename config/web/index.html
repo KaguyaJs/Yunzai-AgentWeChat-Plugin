@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>微信账号管理 · TRSS-Yunzai</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/agentwechat/style.css" />
+    <script type="module" src="/agentwechat/panel.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand" aria-hidden="true"></div>
+        <div>
+          <p>TRSS-Yunzai / AgentWeChat</p>
+          <h1>微信账号管理</h1>
+        </div>
+        <div class="auth-actions">
+          <button id="changePassword" type="button" class="ghost">
+            修改网页密码
+          </button>
+          <button id="logout" type="button" class="ghost">退出网页</button>
+        </div>
+      </header>
+      <form id="settings" method="post" autocomplete="off">
+        <fieldset id="editor" disabled>
+          <section>
+            <h2>连接服务</h2>
+            <div class="grid">
+              <label>API 地址<input name="api" type="url" required /></label>
+              <div>
+                <label>
+                  默认 Token
+                  <span class="password-field">
+                    <input
+                      name="token"
+                      type="password"
+                      autocomplete="new-password"
+                      placeholder="粘贴 agent-wechat 令牌"
+                    />
+                    <button
+                      type="button"
+                      class="plain toggle-secret"
+                      aria-pressed="false"
+                    >
+                      显示
+                    </button>
+                  </span>
+                </label>
+                <label class="toggle clear" hidden
+                  ><input name="clearToken" type="checkbox" />清除已保存的默认
+                  Token</label
+                >
+              </div>
+            </div>
+            <p>
+              填写 API 地址与默认 Token 后，可点击下方「获取可添加账号」直接选择，也可在运行
+              agent-wechat 的电脑上用 <code>wx accounts list</code> 查看后手动填写。令牌留空保留原值。
+            </p>
+            <details class="help">
+              <summary>第一次使用，如何获取 Token？</summary>
+              <p>
+                在 agent-wechat 的「设置 →
+                访问密钥」中新建密钥，选择对应账号。收发文字和获取账号列表勾选 read 和
+                send，图片和文件下载加 media，在这里扫码登录还需 login。
+              </p>
+              <p>复制只显示一次的密钥到上方，点击下方「获取可添加账号」选择或手动填写账号 ID 并保存。</p>
+            </details>
+          </section>
+          <section>
+            <div class="bar">
+              <div>
+                <h2>微信账号</h2>
+                <p class="section-hint">
+                  可直接从服务获取可添加账号，也支持手动填写账号 ID（适合独立服务或受限密钥）。
+                </p>
+              </div>
+              <button id="refresh" type="button" class="ghost">刷新状态</button>
+            </div>
+            <div id="discovered" class="discover-box" hidden>
+              <div class="bar">
+                <div>
+                  <strong>可添加的微信账号</strong>
+                  <p id="discoverMeta"></p>
+                </div>
+                <div class="discover-actions">
+                  <button id="addAllDiscovered" type="button" class="plain" hidden>
+                    全部添加
+                  </button>
+                  <button id="closeDiscovered" type="button" class="plain">
+                    收起
+                  </button>
+                </div>
+              </div>
+              <div id="discoveredList" class="discover-list"></div>
+            </div>
+            <div id="accounts">
+              <p id="empty">
+                还没有微信账号，点击「获取可添加账号」选择或「＋ 手动添加账号」填写。
+              </p>
+            </div>
+            <div class="account-actions">
+              <button id="discover" type="button">获取可添加账号</button>
+              <button id="add" type="button" class="ghost">＋ 手动添加账号</button>
+            </div>
+          </section>
+          <section id="advanced"></section>
+        </fieldset>
+        <footer>
+          <p id="notice" role="status">正在读取配置…</p>
+          <button type="submit" id="save" class="primary" disabled>
+            保存并应用
+          </button>
+        </footer>
+      </form>
+    </main>
+    <template id="account">
+      <article>
+        <div class="bar">
+          <div class="account-meta">
+            <span class="account-index"></span>
+            <span class="state"></span>
+          </div>
+          <label class="toggle"
+            ><input type="checkbox" name="enabled" />启用</label
+          >
+          <button type="button" class="plain remove">移除</button>
+        </div>
+        <div class="entry">
+          <label
+            >账号 ID<input
+              name="accountId"
+              required
+              placeholder="填写 wx accounts list 中的 ID"
+          /></label>
+          <button class="login" type="button">登录 / 连接</button>
+        </div>
+        <details>
+          <summary>独立连接与微信身份</summary>
+          <div class="grid">
+            <label
+              >独立 API 地址<input
+                name="accountApi"
+                type="url"
+                placeholder="留空使用默认地址"
+            /></label>
+            <div>
+              <label>
+                独立 Token
+                <span class="password-field">
+                  <input
+                    name="accountToken"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="首次留空使用默认令牌"
+                  />
+                  <button
+                    type="button"
+                    class="plain toggle-secret"
+                    aria-pressed="false"
+                  >
+                    显示
+                  </button>
+                </span>
+              </label>
+              <label class="toggle clear" hidden
+                ><input
+                  type="checkbox"
+                  name="clearAccountToken"
+                />清除已保存的独立 Token</label
+              >
+            </div>
+            <label
+              >绑定 wxid<input
+                name="selfId"
+                placeholder="可选，限制登录的微信身份"
+            /></label>
+          </div>
+        </details>
+      </article>
+    </template>
+    <dialog id="login">
+      <h2>微信登录</h2>
+      <p id="loginState" role="status"></p>
+      <div class="qr-frame" hidden>
+        <img alt="微信登录二维码" />
+      </div>
+      <button type="button">关闭</button>
+    </dialog>
+    <dialog id="passwordDialog">
+      <h2>修改网页密码</h2>
+      <form id="passwordForm" method="post">
+        <label>
+          当前密码
+          <span class="password-field">
+            <input
+              name="currentPassword"
+              type="password"
+              autocomplete="current-password"
+              maxlength="1024"
+              required
+            />
+            <button
+              type="button"
+              class="plain toggle-secret"
+              aria-pressed="false"
+            >
+              显示
+            </button>
+          </span>
+        </label>
+        <label>
+          新密码（至少 12 个字符）
+          <span class="password-field">
+            <input
+              name="newPassword"
+              type="password"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="1024"
+              required
+            />
+            <button
+              type="button"
+              class="plain toggle-secret"
+              aria-pressed="false"
+            >
+              显示
+            </button>
+          </span>
+        </label>
+        <label>
+          再输入一次新密码
+          <span class="password-field">
+            <input
+              name="confirmation"
+              type="password"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="1024"
+              required
+            />
+            <button
+              type="button"
+              class="plain toggle-secret"
+              aria-pressed="false"
+            >
+              显示
+            </button>
+          </span>
+        </label>
+        <p id="passwordNotice" class="status-banner" role="status"></p>
+        <div class="bar">
+          <button id="cancelPassword" type="button" class="plain">取消</button>
+          <button type="submit" class="primary">保存密码</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
