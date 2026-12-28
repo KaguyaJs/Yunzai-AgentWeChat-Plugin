@@ -1,3 +1,9 @@
+> [!CAUTION]
+> 截止 2026年12月28日 本项目稳定封号
+> 本项目开发者（我）测试用微信号已被永久封禁
+> 如需使用建议等待 `AgentWeChat` 后续更新
+> 请酌情使用
+
 # Yunzai-AgentWeChat-Plugin
 
 基于 [agent-wechat](https://thisnick.github.io/agent-wechat/zh-cn/) 的 **TRSS-Yunzai** 微信适配器插件，让现有云崽插件运行在微信私聊与群聊中。
